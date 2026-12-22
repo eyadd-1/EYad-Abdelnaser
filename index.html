@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Eyad Abdelnaser</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes borderBeam {
+      to {
+        --angle: 360deg;
+      }
+    }
+
+    @keyframes textShimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes spinCross {
+      0%   { transform: rotate(0deg) scale(1); }
+      50%  { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    :root {
+      --bg: #070809;
+      --surface: rgba(16, 18, 22, 0.74);
+      --surface-solid: #111317;
+      --text: #f5f5f3;
+      --text-muted: #a1a4ab;
+      --text-dim: #6e727b;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --gold: #d6b67c;
+      --btn-primary-bg: #f5f5f3;
+      --btn-primary-text: #0a0b0d;
+      --nav-bg: rgba(14, 16, 19, 0.82);
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --max-w: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      width: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.loading {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      background: none;
+      border: none;
+      color: inherit;
+    }
+
+    /* 5-Second Logo Preloader (No Glow, Larger Logo) */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #preloader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-logo {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .preloader-logo svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preloader-track {
+      width: min(210px, 70vw);
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .preloader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b9934c, #d6b67c, #f5e6c4);
+      transition: width 0.08s linear;
+    }
+
+    .preloader-percent {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Running Gold Border Effect on All Cards */
+    .about-quote-card,
+    .about-bio-card,
+    .about-stat-card,
+    .card,
+    .contact-item,
+    .contact-form {
+      position: relative;
+      isolation: isolate;
+    }
+
+    .about-quote-card::after,
+    .about-bio-card::after,
+    .about-stat-card::after,
+    .card::after,
+    .contact-item::after,
+    .contact-form::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 0deg,
+        transparent 270deg,
+        rgba(214, 182, 124, 0.18) 310deg,
+        rgba(214, 182, 124, 0.72) 345deg,
+        transparent 360deg
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+      animation: borderBeam 7.5s linear infinite;
+      z-index: 2;
+    }
+
+    /* Connected Particles Canvas Background */
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ================= MOBILE-FIRST BASE STYLES ================= */
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Navbar (Mobile First) */
+    .navbar-wrap {
+      position: fixed;
+      top: 12px;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .navbar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.07);
+    }
+
+    .logo svg {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      background: rgba(14, 16, 20, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      gap: 4px;
+      list-style: none;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-links.open {
+      display: flex;
+    }
+
+    .nav-links a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-links .mobile-cta-item {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-links .mobile-cta-item a {
+      text-align: center;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-cta {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: var(--btn-primary-bg);
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    /* Hero (Mobile First: Stacked, Centered) */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      padding: 96px 0 48px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-items: center;
+      gap: 28px;
+      text-align: center;
+    }
+
+    .hero-visual {
+      order: -1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .portrait-ring {
+      position: relative;
+      width: min(260px, 72vw);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      background: #060606;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .portrait-ring::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      z-index: 2;
+      background: transparent;
+    }
+
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 12%;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      max-width: 100%;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.8);
+    }
+
+    .hero-title {
+      font-size: clamp(2.15rem, 9vw, 4.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.98rem, 4vw, 1.42rem);
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shimmer-text {
+      background: linear-gradient(
+        110deg,
+        #f5f5f3 15%,
+        #f5f5f3 38%,
+        #d6b67c 50%,
+        #f7e7c1 58%,
+        #f5f5f3 75%
+      );
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 5.5s ease-in-out infinite;
+    }
+
+    .hero-subtitle .sep {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: inline-block;
+      line-height: 1;
+      text-shadow: 0 0 12px rgba(214, 182, 124, 0.6);
+      animation: spinCross 8s linear infinite;
+    }
+
+    .hero-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto 24px;
+      line-height: 1.75;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Sections (Mobile First) */
+    section {
+      padding: 56px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    .section-head {
+      margin-bottom: 26px;
+    }
+
+    .section-head.center {
+      text-align: center;
+    }
+
+    .section-title {
+      font-size: clamp(1.65rem, 6vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    .section-head.center .section-subtitle {
+      margin: 0 auto;
+    }
+
+    /* About Bento (Mobile First: 1 column) */
+    .about-bento {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .about-quote-card {
+      background: linear-gradient(145deg, rgba(214, 182, 124, 0.08), rgba(16, 18, 22, 0.78) 45%);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .about-quote-text {
+      font-size: clamp(1.1rem, 4.5vw, 1.52rem);
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .about-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .about-tag {
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(214, 182, 124, 0.26);
+      background: rgba(214, 182, 124, 0.07);
+      color: var(--gold);
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+
+    .about-bio-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .about-bio-card p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.75;
+    }
+
+    .about-meta-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .about-stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .about-stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .about-stat-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(214, 182, 124, 0.25);
+      background: rgba(214, 182, 124, 0.07);
+      color: var(--gold);
+    }
+
+    .about-stat-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .about-stat-label {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 1px;
+    }
+
+    .about-stat-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Services (Mobile First: 1 column) */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-num {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 10px;
+      letter-spacing: 0.08em;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.87rem;
+      line-height: 1.72;
+    }
+
+    /* Tools Pills */
+    .tools-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .tool-pill {
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .tool-pill:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    /* Contact (Mobile First: 1 column) */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .contact-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease;
+      min-width: 0;
+    }
+
+    .contact-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .contact-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .contact-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--gold);
+    }
+
+    .contact-icon.wa {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.26);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    .contact-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .contact-meta {
+      min-width: 0;
+    }
+
+    .contact-meta small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 1px;
+    }
+
+    .contact-meta strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .contact-meta span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .contact-arrow {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      flex-shrink: 0;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .contact-item:hover .contact-arrow {
+      color: var(--gold);
+      transform: translate(2px, -2px);
+    }
+
+    .contact-form {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field:focus {
+      border-color: var(--gold);
+    }
+
+    textarea.field {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .form-note {
+      font-size: 0.8rem;
+      color: #4ade80;
+      display: none;
+    }
+
+    /* Footer (Mobile First) */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      position: relative;
+      z-index: 1;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= TABLET (>= 640px) ================= */
+    @media (min-width: 640px) {
+      .container {
+        padding: 0 24px;
+      }
+
+      .hero-buttons {
+        flex-direction: row;
+        justify-content: center;
+        max-width: none;
+      }
+
+      .portrait-ring {
+        width: 310px;
+      }
+
+      .about-meta-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .footer-inner {
+        flex-direction: row;
+        justify-content: space-between;
+        text-align: left;
+      }
+
+      .tool-pill {
+        padding: 10px 18px;
+        font-size: 0.85rem;
+      }
+
+      .contact-meta strong {
+        font-size: 0.9rem;
+      }
+    }
+
+    /* ================= DESKTOP (>= 900px) ================= */
+    @media (min-width: 900px) {
+      .navbar-wrap {
+        top: 16px;
+        padding: 0 16px;
+      }
+
+      .navbar {
+        padding: 8px 16px;
+      }
+
+      .nav-links {
+        display: flex;
+        position: static;
+        flex-direction: row;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: none;
+        padding: 0;
+        gap: 22px;
+        box-shadow: none;
+      }
+
+      .nav-links a {
+        padding: 0;
+        font-size: 0.82rem;
+      }
+
+      .nav-links a:hover {
+        background: transparent;
+      }
+
+      .nav-links .mobile-cta-item {
+        display: none;
+      }
+
+      .nav-cta {
+        display: inline-flex;
+      }
+
+      .menu-toggle {
+        display: none;
+      }
+
+      .hero {
+        min-height: 96vh;
+        padding: 120px 0 64px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+        text-align: left;
+      }
+
+      .hero-visual {
+        order: 0;
+      }
+
+      .portrait-ring {
+        width: 390px;
+      }
+
+      .hero-subtitle {
+        justify-content: flex-start;
+      }
+
+      .hero-desc {
+        margin: 0 0 28px;
+        font-size: 0.96rem;
+      }
+
+      .hero-buttons {
+        justify-content: flex-start;
+      }
+
+      section {
+        padding: 72px 0;
+      }
+
+      .section-head {
+        margin-bottom: 34px;
+      }
+
+      .about-bento {
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 16px;
+      }
+
+      .about-quote-card,
+      .about-bio-card {
+        padding: 24px 26px;
+      }
+
+      .about-meta-row {
+        grid-column: 1 / -1;
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .card {
+        padding: 24px;
+      }
+
+      .contact-grid {
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 20px;
+      }
+
+      .contact-item {
+        padding: 18px 20px;
+      }
+
+      .contact-form {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body class="loading">
+  <!-- 5-Second Logo Preloader (No Glow) -->
+  <div id="preloader" aria-label="Loading">
+    <div class="preloader-logo">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2.5" y="4.5" width="23" height="19" rx="4" stroke="#f5f5f3" stroke-width="1.5" />
+        <line x1="2.5" y1="9.5" x2="25.5" y2="9.5" stroke="#f5f5f3" stroke-width="1.2" stroke-opacity="0.35" />
+        <circle cx="6.2" cy="7" r="1" fill="#d6b67c" />
+        <circle cx="9.2" cy="7" r="1" fill="#a1a4ab" />
+        <polyline points="11.5 13.5 8.5 16.2 11.5 19" stroke="#d6b67c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline points="16.5 13.5 19.5 16.2 16.5 19" stroke="#d6b67c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="preloader-track">
+      <div class="preloader-fill" id="preloaderFill"></div>
+    </div>
+    <div class="preloader-percent" id="preloaderPercent">0%</div>
+  </div>
+
+  <!-- Connected Particles Background (Dark + Gold theme) -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <!-- Navbar -->
+  <header class="navbar-wrap">
+    <nav class="navbar" aria-label="Main navigation">
+      <a href="#top" class="logo" aria-label="Home">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2.5" y="4.5" width="23" height="19" rx="4" stroke="#f5f5f3" stroke-width="1.6" />
+          <line x1="2.5" y1="9.5" x2="25.5" y2="9.5" stroke="#f5f5f3" stroke-width="1.2" stroke-opacity="0.35" />
+          <circle cx="6.2" cy="7" r="1" fill="#d6b67c" />
+          <circle cx="9.2" cy="7" r="1" fill="#a1a4ab" />
+          <polyline points="11.5 13.5 8.5 16.2 11.5 19" stroke="#d6b67c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <polyline points="16.5 13.5 19.5 16.2 16.5 19" stroke="#d6b67c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li class="mobile-cta-item"><a href="#contact">Start a Project ↗</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#contact" class="nav-cta">Start a Project ↗</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content reveal visible">
+            <div class="status-badge">
+              <span class="status-dot"></span>
+              <span>Available for Front-End projects · Cairo, Egypt</span>
+            </div>
+
+            <h1 class="hero-title">Eyad Abdelnaser</h1>
+
+            <div class="hero-subtitle">
+              <span class="shimmer-text">Front-End Developer</span>
+              <span class="sep" aria-hidden="true">×</span>
+              <span class="shimmer-text">UI Designer</span>
+            </div>
+
+            <p class="hero-desc">
+              Designing and building high-craft website front-ends. Focused on clean code, full responsiveness across all screens, and smooth interactions that deliver a great user experience.
+            </p>
+
+            <div class="hero-buttons">
+              <a href="#services" class="btn btn-primary">View Services ↘</a>
+              <a href="#contact" class="btn btn-outline">Contact Me ↗</a>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal visible">
+            <div class="portrait-ring" oncontextmenu="return false;" ondragstart="return false;">
+              <img src="index.png" alt="Eyad Abdelnaser" class="portrait-img" draggable="false" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Bento Section -->
+    <section id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-eyebrow">About Me</div>
+          <h2 class="section-title">Pixels Meet Code</h2>
+        </div>
+
+        <div class="about-bento reveal">
+          <div class="about-quote-card">
+            <p class="about-quote-text">
+              Not every front-end developer designs, and not every designer codes. I work on both sides.
+            </p>
+            <div class="about-tags">
+              <span class="about-tag">Clean Code</span>
+              <span class="about-tag">UI Craft</span>
+              <span class="about-tag">Responsive First</span>
+            </div>
+          </div>
+
+          <div class="about-bio-card">
+            <p>
+              I specialize strictly in front-end website development — turning ideas and designs into interactive, fast, visually clean web pages with sharp attention to spacing, colors, and typography.
+            </p>
+            <p>
+              I make sure every interface works smoothly on mobile, tablet, and desktop, backed by well-structured code that is easy to maintain and scale.
+            </p>
+          </div>
+
+          <div class="about-meta-row">
+            <div class="about-stat-card">
+              <div class="about-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="8 7 3 12 8 17" />
+                  <polyline points="16 7 21 12 16 17" />
+                  <line x1="14" y1="4.5" x2="10" y2="19.5" />
+                </svg>
+              </div>
+              <div>
+                <div class="about-stat-label">Specialty</div>
+                <div class="about-stat-value">Front-End Development</div>
+              </div>
+            </div>
+
+            <div class="about-stat-card">
+              <div class="about-stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+                  <circle cx="12" cy="11" r="2.2" />
+                </svg>
+              </div>
+              <div>
+                <div class="about-stat-label">Location</div>
+                <div class="about-stat-value">Cairo, Egypt</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section id="services">
+      <div class="container">
+        <div class="section-head center reveal">
+          <div class="section-eyebrow">What I Do</div>
+          <h2 class="section-title">From Design to Live UI</h2>
+          <p class="section-subtitle">
+            Focused on the visual and interactive side of websites for a polished front-end experience
+          </p>
+        </div>
+
+        <div class="grid-3 reveal">
+          <div class="card">
+            <div class="card-num">01</div>
+            <h3>Front-End Development</h3>
+            <p>
+              Building complete website interfaces using HTML5, CSS3, JavaScript, and React with clean, organized code.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-num">02</div>
+            <h3>UI &amp; Responsive Design</h3>
+            <p>
+              Designing modern pages that adapt seamlessly across mobile, tablet, and desktop screens.
+            </p>
+          </div>
+          <div class="card">
+            <div class="card-num">03</div>
+            <h3>Pixel-Perfect Implementation</h3>
+            <p>
+              Turning Figma designs or reference screenshots into pixel-accurate front-end code with smooth animations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section id="tools">
+      <div class="container">
+        <div class="section-head center reveal">
+          <div class="section-eyebrow">Front-End Stack</div>
+          <h2 class="section-title">Tools</h2>
+        </div>
+
+        <div class="tools-wrap reveal">
+          <span class="tool-pill">HTML5</span>
+          <span class="tool-pill">CSS3</span>
+          <span class="tool-pill">JavaScript</span>
+          <span class="tool-pill">React</span>
+          <span class="tool-pill">Tailwind CSS</span>
+          <span class="tool-pill">Responsive Design</span>
+          <span class="tool-pill">UI / UX</span>
+          <span class="tool-pill">Figma</span>
+          <span class="tool-pill">Git &amp; GitHub</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-eyebrow">Contact</div>
+          <h2 class="section-title">Build Your Next Front-End</h2>
+          <p class="section-subtitle">
+            Reach out directly via WhatsApp or email, or send your project details below
+          </p>
+        </div>
+
+        <div class="contact-grid reveal">
+          <div class="contact-list">
+            <a href="https://wa.me/201093304759" target="_blank" rel="noopener" class="contact-item">
+              <div class="contact-left">
+                <div class="contact-icon wa" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                </div>
+                <div class="contact-meta">
+                  <small>WhatsApp</small>
+                  <strong>+201093304759</strong>
+                  <span>Fast response for quick inquiries</span>
+                </div>
+              </div>
+              <span class="contact-arrow">↗</span>
+            </a>
+
+            <a href="mailto:eyaddabdelnaserr@gmail.com" class="contact-item">
+              <div class="contact-left">
+                <div class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
+                </div>
+                <div class="contact-meta">
+                  <small>Email</small>
+                  <strong>eyaddabdelnaserr@gmail.com</strong>
+                  <span>Best for briefs &amp; project details</span>
+                </div>
+              </div>
+              <span class="contact-arrow">↗</span>
+            </a>
+          </div>
+
+          <form class="contact-form" id="contactForm">
+            <input type="text" id="senderName" class="field" placeholder="Your Name" required />
+            <input type="email" id="senderEmail" class="field" placeholder="Your Email" required />
+            <textarea id="senderMessage" class="field" placeholder="Tell me about your website front-end..." required></textarea>
+            <button type="submit" class="btn btn-primary">Send via Email ↗</button>
+            <div class="form-note" id="formNote">Your email app has been opened to send your message.</div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Eyad Abdelnaser — Front-End Developer. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="https://wa.me/201093304759" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="mailto:eyaddabdelnaserr@gmail.com">Gmail</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // 5-Second Logo Preloader
+    const preloader = document.getElementById('preloader');
+    const preloaderFill = document.getElementById('preloaderFill');
+    const preloaderPercent = document.getElementById('preloaderPercent');
+    const loadDuration = 5000;
+    const startTime = performance.now();
+
+    function updatePreloader(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min((elapsed / loadDuration) * 100, 100);
+      preloaderFill.style.width = `${progress}%`;
+      preloaderPercent.textContent = `${Math.round(progress)}%`;
+
+      if (elapsed < loadDuration) {
+        requestAnimationFrame(updatePreloader);
+      } else {
+        preloader.classList.add('hidden');
+        document.body.classList.remove('loading');
+      }
+    }
+
+    requestAnimationFrame(updatePreloader);
+
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+      menuToggle.textContent = isOpen ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        menuToggle.textContent = '☰';
+      });
+    });
+
+    // Connected Particles Network (Gold + Soft White on Obsidian Dark)
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 140 };
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const isMobile = width < 640;
+      const count = isMobile
+        ? Math.min(Math.floor((width * height) / 22000), 34)
+        : Math.min(Math.floor((width * height) / 18000), 78);
+
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * (isMobile ? 0.32 : 0.45),
+        vy: (Math.random() - 0.5) * (isMobile ? 0.32 : 0.45),
+        r: Math.random() * 1.8 + 1.0,
+        isGold: Math.random() > 0.42
+      }));
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, width, height);
+      const maxDist = width < 640 ? 110 : 145;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.isGold ? 'rgba(214, 182, 124, 0.72)' : 'rgba(245, 245, 243, 0.42)';
+        ctx.fill();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < maxDist) {
+            const alpha = (1 - dist / maxDist) * 0.24;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = p.isGold || p2.isGold
+              ? `rgba(214, 182, 124, ${alpha})`
+              : `rgba(245, 245, 243, ${alpha * 0.75})`;
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+          }
+        }
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius) {
+            const alpha = (1 - dist / mouse.radius) * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(214, 182, 124, ${alpha})`;
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(drawParticles);
+    }
+
+    resizeCanvas();
+    drawParticles();
+
+    // Contact form opens mailto to eyaddabdelnaserr@gmail.com
+    const contactForm = document.getElementById('contactForm');
+    const formNote = document.getElementById('formNote');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('senderName').value.trim();
+      const email = document.getElementById('senderEmail').value.trim();
+      const message = document.getElementById('senderMessage').value.trim();
+      const subject = encodeURIComponent(`New message from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+      window.location.href = `mailto:eyaddabdelnaserr@gmail.com?subject=${subject}&body=${body}`;
+      formNote.style.display = 'block';
+    });
+
+    // Scroll reveal animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
